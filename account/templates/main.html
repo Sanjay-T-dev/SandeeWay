@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Book Your Journey - SandeeWay{% endblock %}
+
+{% block content %}
+<div class="panel center">
+    <h1>Book Your Journey</h1>
+    <p class="muted">Welcome, {{ user.full_name|default:user.email }}! Select a mode of transport to continue.</p>
+    <div class="options">
+        <a href="{% url 'travel:bus_html' %}" class="option-card">
+            <span class="icon">🚌</span>
+            <h3>Bus Booking</h3>
+        </a>
+        <a href="{% url 'travel:train_html' %}" class="option-card">
+            <span class="icon">🚆</span>
+            <h3>Train Booking</h3>
+        </a>
+        <a href="{% url 'travel:flight_data_view' %}" class="option-card">
+            <span class="icon">✈️</span>
+            <h3>Flight Booking</h3>
+        </a>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+        <a class="btn btn-outline" href="{% url 'travel:booking' %}">📅 My Bookings</a>
+    </div>
+</div>
+{% endblock %}

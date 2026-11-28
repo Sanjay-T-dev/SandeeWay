@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ config.title }} - SandeeWay{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ config.icon }} {{ config.title }}</h1>
+
+<div class="panel">
+    <form method="get" class="filter-form">
+        <label>From
+            <input type="text" name="source" value="{{ filters.source }}" placeholder="e.g. Chennai">
+        </label>
+        <label>To
+            <input type="text" name="destination" value="{{ filters.destination }}" placeholder="e.g. Thanjavur">
+        </label>
+        <label>Date
+            <input type="date" name="date" value="{{ filters.date }}">
+        </label>
+        <label>Max price (₹)
+            <input type="number" name="max_price" min="0" value="{{ filters.max_price }}" style="width:130px;">
+        </label>
+        <label>Sort by
+            <select name="sort">
+                <option value="">Newest added</option>
+                <option value="price" {% if filters.sort == "price" %}selected{% endif %}>Price: low to high</option>
+                <option value="-price" {% if filters.sort == "-price" %}selected{% endif %}>Price: high to low</option>
+                <option value="departure" {% if filters.sort == "departure" %}selected{% endif %}>Departure: earliest</option>
+                <option value="-departure" {% if filters.sort == "-departure" %}selected{% endif %}>Departure: latest</option>
+            </select>
+        </label>
+        <button type="submit" class="btn">Search</button>
+        <a class="btn btn-outline" href="{% url config.list_url %}">Reset</a>
+    </form>
+</div>
+
+<div class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Route</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Price</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in page_obj %}
+            <tr>
+                <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                <td><strong>{{ v.display_name }}</strong><br><small>{{ v.vehicle_number }}</small></td>
+                <td>{{ v.type_label }}<br><small>{{ v.seat_label }}</small></td>
+                <td>{{ v.route }}</td>
+                <td>{{ v.departure_time|date:"d M Y, H:i" }}</td>
+                <td>{{ v.arrival_time|date:"d M Y, H:i" }}{% if v.duration %}<br><small>{{ v.duration }}</small>{% endif %}</td>
+                <td>{% if v.price %}₹{{ v.price|floatformat:0 }}{% else %}-{% endif %}</td>
+                <td>
+                    {% if v.is_available %}
+                    <a class="btn btn-small" href="{% url 'travel:select_vehicle' kind v.id %}">Select</a>
+                    {% else %}
+                    <span class="muted">Departed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="muted center">🚫 No {{ config.title|lower }} found. Try changing the filters.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+        <a class="btn btn-small btn-outline" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a>
+        {% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="btn btn-small btn-outline" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% if form %}
+<div class="panel">
+    <h3>➕ Add new {{ config.label|lower }} (admin only)</h3>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Save {{ config.label }}</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

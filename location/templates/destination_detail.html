@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ place.name }} - SandeeWay{% endblock %}
+
+{% block content %}
+<section class="place-hero {% if place.id|divisibleby:3 %}g1{% elif place.id|divisibleby:2 %}g2{% else %}g3{% endif %}">
+    <h1>{{ place.name }}</h1>
+    {% if place.country %}<p>{{ place.country }}</p>{% endif %}
+</section>
+
+<div class="panel">
+    <h3>About {{ place.name }}</h3>
+    <p>{{ place.description|default:"No description added yet." }}</p>
+    <p class="muted" style="margin-top:0.8rem;">
+        📍 {{ place.latitude|stringformat:"f" }}, {{ place.longitude|stringformat:"f" }} ·
+        <a href="https://www.google.com/maps?q={{ place.latitude|stringformat:'f' }},{{ place.longitude|stringformat:'f' }}" target="_blank" rel="noopener">Open in Maps</a>
+    </p>
+    {% if images %}
+    <div class="gallery">
+        {% for image in images %}<img src="{{ image.image.url }}" alt="{{ place.name }}">{% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="panel">
+    <h3>Travel to {{ place.name }}</h3>
+    <div class="btn-row">
+        <a class="btn" href="{% url 'travel:bus_html' %}?destination={{ place.name|urlencode }}">🚌 Find buses</a>
+        <a class="btn" href="{% url 'travel:train_html' %}?destination={{ place.name|urlencode }}">🚆 Find trains</a>
+        <a class="btn" href="{% url 'travel:flight_data_view' %}?destination={{ place.name|urlencode }}">✈️ Find flights</a>
+    </div>
+</div>
+<a href="{% url 'destinations' %}">← Back to destinations</a>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed - SandeeWay{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <h1 class="center" style="color:var(--success);margin-bottom:1rem;">✅ Booking Confirmed</h1>
+
+    <h3>Booking summary</h3>
+    <dl class="details">
+        <dt>Booking ID</dt><dd>#{{ booking.id }}</dd>
+        <dt>Passenger</dt><dd>{{ booking.user.full_name|default:booking.user.email }}</dd>
+        <dt>Transport</dt><dd>{{ booking.transport_type }}</dd>
+        <dt>Travel date</dt><dd>{{ booking.travel_date|date:"d M Y" }}</dd>
+        <dt>Passengers</dt><dd>{{ booking.passengers }}</dd>
+        <dt>Total price</dt><dd class="price-big">₹{{ booking.total_price|floatformat:0 }}</dd>
+        <dt>Status</dt><dd><span class="badge badge-{{ booking.status }}">{{ booking.status|capfirst }}</span></dd>
+    </dl>
+</div>
+
+{% if vehicle %}
+<div class="panel">
+    <h3>{{ booking.transport_type }} details</h3>
+    <dl class="details">
+        <dt>Name</dt><dd>{{ vehicle.display_name }}</dd>
+        <dt>Number</dt><dd>{{ vehicle.vehicle_number }}</dd>
+        <dt>Type</dt><dd>{{ vehicle.type_label }}</dd>
+        <dt>Seat / Class</dt><dd>{{ vehicle.seat_label }}</dd>
+        <dt>From</dt><dd>{{ vehicle.source|default:"-" }}</dd>
+        <dt>To</dt><dd>{{ vehicle.destination|default:"-" }}</dd>
+        <dt>Departure</dt><dd>{{ vehicle.departure_time|date:"d M Y, H:i"|default:"-" }}</dd>
+        <dt>Arrival</dt><dd>{{ vehicle.arrival_time|date:"d M Y, H:i"|default:"-" }}</dd>
+    </dl>
+</div>
+{% endif %}
+
+<div class="btn-row">
+    <a class="btn" href="{% url 'travel:booking' %}">📅 My Bookings</a>
+    <a class="btn btn-outline" href="{% url 'home' %}">🏠 Home</a>
+    <a class="btn btn-outline" href="{% url 'main' %}">Book another trip</a>
+</div>
+{% endblock %}

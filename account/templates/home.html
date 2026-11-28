@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}SandeeWay - Explore the World{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Explore the World with SandeeWay</h1>
+    <p>Find the best destinations and book your bus, train or flight in one place.</p>
+    <form class="search-form" action="{% url 'search' %}" method="get">
+        <input type="text" name="q" placeholder="Search a destination or city..." required>
+        <button type="submit">Search</button>
+    </form>
+    <div class="quick-links">
+        <a href="{% url 'travel:bus_html' %}">🚌 Buses</a>
+        <a href="{% url 'travel:train_html' %}">🚆 Trains</a>
+        <a href="{% url 'travel:flight_data_view' %}">✈️ Flights</a>
+    </div>
+</section>
+
+<div class="section-head">
+    <h2>Top Destinations</h2>
+    <a href="{% url 'destinations' %}">View all destinations →</a>
+</div>
+<div class="grid">
+    {% for place in places %}
+        {% include "_place_card.html" %}
+    {% empty %}
+        <p class="muted">No destinations yet. Add some in the admin panel, or run <code>python manage.py seed_data</code>.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Destinations - SandeeWay{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Destinations</h1>
+<form class="search-form" method="get" style="margin:0 0 1.5rem;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Filter destinations by name or country...">
+    <button type="submit">Filter</button>
+</form>
+
+<div class="grid">
+    {% for place in places %}
+        {% include "_place_card.html" %}
+    {% empty %}
+        <p class="muted">No destinations found{% if q %} for "{{ q }}"{% endif %}.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ vehicle.display_name }} - SandeeWay{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ config.icon }} Selected {{ config.label }}</h1>
+
+<div class="panel">
+    <dl class="details">
+        <dt>Name</dt><dd>{{ vehicle.display_name }}</dd>
+        <dt>Number</dt><dd>{{ vehicle.vehicle_number }}</dd>
+        <dt>Type</dt><dd>{{ vehicle.type_label }}</dd>
+        <dt>Seat / Class</dt><dd>{{ vehicle.seat_label }}</dd>
+        <dt>From</dt><dd>{{ vehicle.source|default:"-" }}</dd>
+        <dt>To</dt><dd>{{ vehicle.destination|default:"-" }}</dd>
+        <dt>Departure</dt><dd>{{ vehicle.departure_time|date:"d M Y, H:i"|default:"-" }}</dd>
+        <dt>Arrival</dt><dd>{{ vehicle.arrival_time|date:"d M Y, H:i"|default:"-" }}</dd>
+        {% if vehicle.duration %}<dt>Duration</dt><dd>{{ vehicle.duration }}</dd>{% endif %}
+        <dt>Price per person</dt><dd class="price-big">{% if vehicle.price %}₹{{ vehicle.price|floatformat:0 }}{% else %}-{% endif %}</dd>
+    </dl>
+</div>
+
+{% if vehicle.is_available %}
+<div class="panel">
+    <h3>Book this {{ config.label|lower }}</h3>
+    <form method="post" action="{% url 'travel:book_vehicle' kind vehicle.id %}" class="filter-form book-form" data-price="{{ vehicle.price|default:0 }}">
+        {% csrf_token %}
+        <label>Travel date
+            <input type="date" name="travel_date" value="{{ default_date }}" min="{{ today }}" required>
+        </label>
+        <label>Passengers
+            <select name="passengers" id="passengers">
+                {% for n in passenger_options %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+            </select>
+        </label>
+        <div>
+            <div class="muted" style="font-size:0.85rem;">Total price</div>
+            <div class="price-big" id="total">₹{{ vehicle.price|floatformat:0 }}</div>
+        </div>
+        <button type="submit" class="btn btn-accent">Confirm booking</button>
+    </form>
+</div>
+<script>
+    (function () {
+        var form = document.querySelector(".book-form");
+        var select = document.getElementById("passengers");
+        var total = document.getElementById("total");
+        var price = parseFloat(form.dataset.price) || 0;
+        select.addEventListener("change", function () {
+            total.textContent = "₹" + Math.round(price * parseInt(select.value, 10));
+        });
+    })();
+</script>
+{% else %}
+<div class="alert alert-warning">This {{ config.label|lower }} has already departed and cannot be booked.</div>
+{% endif %}
+
+<a class="btn btn-outline" href="{% url config.list_url %}">⬅ Back to list</a>
+{% endblock %}

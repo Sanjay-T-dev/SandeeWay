@@ -1,0 +1,52 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SandeeWay{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="logo" href="{% url 'home' %}">✈ SandeeWay</a>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+                <li><a href="{% url 'destinations' %}" class="{% if request.resolver_match.url_name == 'destinations' %}active{% endif %}">Destinations</a></li>
+                <li><a href="{% url 'main' %}" class="{% if request.resolver_match.url_name == 'main' %}active{% endif %}">Book Now</a></li>
+                <li><a href="{% url 'travel:booking' %}" class="{% if request.resolver_match.url_name == 'booking' %}active{% endif %}">My Bookings</a></li>
+                <li><a href="{% url 'contact_view' %}" class="{% if request.resolver_match.url_name == 'contact_view' %}active{% endif %}">Contact</a></li>
+                {% if user.is_authenticated %}
+                <li class="nav-user">Hi, {{ user.full_name|default:user.email }}</li>
+                <li>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="link-button">Logout</button>
+                    </form>
+                </li>
+                {% else %}
+                <li><a href="{% url 'login' %}">Login</a></li>
+                <li><a href="{% url 'signup' %}">Signup</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; {% now "Y" %} SandeeWay. All rights reserved.</p>
+        <p style="font-size:0.8rem;opacity:0.8;">Place photos: Wikipedia / Wikimedia Commons, used under their free licences.</p>
+    </footer>
+</body>
+</html>

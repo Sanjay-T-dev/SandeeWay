@@ -1,0 +1,14 @@
+<a class="place-card" href="{% url 'destination_detail' place.id %}">
+    <div class="place-cover {% if place.id|divisibleby:3 %}g1{% elif place.id|divisibleby:2 %}g2{% else %}g3{% endif %}">
+        {% if place.cover_image %}
+        <img src="{{ place.cover_image }}" alt="{{ place.name }}">
+        {% else %}
+        <span class="place-initial">{{ place.name|slice:":1" }}</span>
+        {% endif %}
+    </div>
+    <div class="place-body">
+        <h3>{{ place.name }}</h3>
+        {% if place.country %}<span class="tag">{{ place.country }}</span>{% endif %}
+        <p>{{ place.description|default:""|truncatechars:90 }}</p>
+    </div>
+</a>

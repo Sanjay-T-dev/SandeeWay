@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My Bookings - SandeeWay{% endblock %}
+
+{% block content %}
+<h1 class="page-title">📅 My Bookings</h1>
+
+<div class="btn-row" style="margin:0 0 1.2rem;">
+    <a class="btn btn-outline" href="{% url 'travel:bus_html' %}">🚌 Book a bus</a>
+    <a class="btn btn-outline" href="{% url 'travel:train_html' %}">🚆 Book a train</a>
+    <a class="btn btn-outline" href="{% url 'travel:flight_data_view' %}">✈️ Book a flight</a>
+</div>
+
+<div class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Transport</th>
+                <th>Route</th>
+                <th>Travel date</th>
+                <th>Passengers</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Booked on</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                    {{ row.booking.transport_type }}
+                    {% if row.vehicle %}<br><small>{{ row.vehicle.display_name }} · {{ row.vehicle.vehicle_number }}</small>{% endif %}
+                </td>
+                <td>{% if row.vehicle %}{{ row.vehicle.route }}{% else %}<span class="muted">Removed</span>{% endif %}</td>
+                <td>{{ row.booking.travel_date|date:"d M Y" }}</td>
+                <td>{{ row.booking.passengers }}</td>
+                <td>₹{{ row.booking.total_price|floatformat:0 }}</td>
+                <td><span class="badge badge-{{ row.booking.status }}">{{ row.booking.status|capfirst }}</span></td>
+                <td>{{ row.booking.booking_date|date:"d M Y, H:i" }}</td>
+                <td>
+                    {% if not row.booking.is_cancelled and row.booking.travel_date >= today %}
+                    <form method="post" action="{% url 'travel:cancel_booking' row.booking.id %}" onsubmit="return confirm('Cancel this booking?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-small btn-danger">Cancel</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="muted center">🚫 No bookings yet. Pick a bus, train or flight above to get started.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

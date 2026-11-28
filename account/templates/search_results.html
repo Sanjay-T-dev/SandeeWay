@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Search: {{ q }} - SandeeWay{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Search results</h1>
+<form class="search-form" action="{% url 'search' %}" method="get" style="margin:0 0 1.5rem;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search a destination or city..." required>
+    <button type="submit">Search</button>
+</form>
+
+{% if not q %}
+    <p class="muted">Type a destination or city name to search.</p>
+{% elif total == 0 %}
+    <div class="panel center">
+        <h3>No results for "{{ q }}"</h3>
+        <p class="muted">Try a different spelling or a nearby city.</p>
+    </div>
+{% else %}
+    <p class="muted">{{ total }} result{{ total|pluralize }} for "{{ q }}"</p>
+
+    {% if places %}
+    <div class="section-head"><h2>Destinations</h2></div>
+    <div class="grid">
+        {% for place in places %}{% include "_place_card.html" %}{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if buses %}
+    <div class="section-head"><h2>🚌 Buses</h2><a href="{% url 'travel:bus_html' %}?destination={{ q|urlencode }}">See all →</a></div>
+    <div class="panel table-wrap"><table>
+        <thead><tr><th>Bus</th><th>Route</th><th>Departure</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+        {% for v in buses %}
+        <tr>
+            <td>{{ v.display_name }}<br><small>{{ v.vehicle_number }}</small></td>
+            <td>{{ v.route }}</td>
+            <td>{{ v.departure_time|date:"d M, H:i" }}</td>
+            <td>{% if v.price %}₹{{ v.price|floatformat:0 }}{% else %}-{% endif %}</td>
+            <td><a class="btn btn-small" href="{% url 'travel:select_vehicle' 'bus' v.id %}">Select</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% endif %}
+
+    {% if trains %}
+    <div class="section-head"><h2>🚆 Trains</h2><a href="{% url 'travel:train_html' %}?destination={{ q|urlencode }}">See all →</a></div>
+    <div class="panel table-wrap"><table>
+        <thead><tr><th>Train</th><th>Route</th><th>Departure</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+        {% for v in trains %}
+        <tr>
+            <td>{{ v.display_name }}<br><small>{{ v.vehicle_number }}</small></td>
+            <td>{{ v.route }}</td>
+            <td>{{ v.departure_time|date:"d M, H:i" }}</td>
+            <td>{% if v.price %}₹{{ v.price|floatformat:0 }}{% else %}-{% endif %}</td>
+            <td><a class="btn btn-small" href="{% url 'travel:select_vehicle' 'train' v.id %}">Select</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% endif %}
+
+    {% if flights %}
+    <div class="section-head"><h2>✈️ Flights</h2><a href="{% url 'travel:flight_data_view' %}?destination={{ q|urlencode }}">See all →</a></div>
+    <div class="panel table-wrap"><table>
+        <thead><tr><th>Flight</th><th>Route</th><th>Departure</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+        {% for v in flights %}
+        <tr>
+            <td>{{ v.display_name }}<br><small>{{ v.vehicle_number }}</small></td>
+            <td>{{ v.route }}</td>
+            <td>{{ v.departure_time|date:"d M, H:i" }}</td>
+            <td>{% if v.price %}₹{{ v.price|floatformat:0 }}{% else %}-{% endif %}</td>
+            <td><a class="btn btn-small" href="{% url 'travel:select_vehicle' 'flight' v.id %}">Select</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% endif %}
+{% endif %}
+{% endblock %}
